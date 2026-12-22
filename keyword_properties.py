@@ -33,10 +33,10 @@ import count_keywords as ck
 # lives in the lexer, and so does reservation (outside the three grammars
 # that encode it, see RESERVED_SPLIT).
 CASE_INSENSITIVE = {
-    "Ada 2005", "COBOL", "Delphi 2006", "Eiffel", "Fortran-90", "VB6",
+    "Ada", "COBOL", "Pascal", "Eiffel", "Fortran", "Visual Basic",
     "PHP",  # keywords and function names only; $variables are case-sensitive
 }
-NO_RESERVED_WORDS = {"Fortran-90"}
+NO_RESERVED_WORDS = {"Fortran"}
 
 # --------------------------------------------------------------------------- grammar
 LOGICAL_WORDS = {"and", "or", "not", "xor", "andalso", "orelse",
@@ -57,7 +57,7 @@ def reserved_split(name: str, path: Path, keywords: set[str]) -> tuple[int, int]
     if name == "Swift":
         reserved = set(_rule_alternatives(text, "keyword")) & keywords
         return len(reserved), len(keywords - reserved)
-    if name == "C# 4.0":
+    if name == "C#":
         # One `keyword` rule; the first 77 alternatives (abstract .. while) are
         # the reserved words, the rest are contextual.
         alts = [a for a in _rule_alternatives(text, "keyword") if a in keywords]
@@ -138,8 +138,8 @@ PINK_LIGHT = "#f2a7c3"
 EMPTY = "#d9d8d4"
 
 MATRIX_COLUMNS = [
-    ("Case-insensitive\nkeywords*", lambda r: r["case_insensitive"]),
-    ("No reserved\nwords*", lambda r: not r["has_reserved_words"]),
+    ("Case-insensitive\nkeywords", lambda r: r["case_insensitive"]),
+    ("No reserved\nwords", lambda r: not r["has_reserved_words"]),
     ("Contextual keywords\nin grammar", lambda r: bool(r["contextual"])),
     ("UPPERCASE\nkeywords", lambda r: r["uppercase"] > r["keywords"] / 2),
     ("Capitalized\nkeywords", lambda r: r["capitalized"] > 0),
@@ -176,12 +176,8 @@ def plot_matrix(rows: list[dict], out: Path) -> None:
         spine.set_visible(False)
     ax.set_title("Keyword properties by language", color=ck.INK, fontsize=13,
                  fontweight="bold", pad=14)
-    fig.text(0.5, 0.015,
-             "Languages sorted by keyword count (in brackets).  Column totals in brackets.  "
-             "* = general knowledge; all other columns are computed from the grammar.",
-             ha="center", fontsize=8.5, color=ck.INK_2)
-    fig.tight_layout(rect=(0, 0.03, 1, 1))
-    fig.savefig(out, dpi=150)
+    fig.tight_layout()
+    ck.save_figure(fig, out)
     plt.close(fig)
 
 
@@ -211,7 +207,7 @@ def plot_reserved_split(rows: list[dict], out: Path) -> None:
     ax.set_title("Reserved vs contextual keywords", color=ck.INK, fontsize=13,
                  fontweight="bold")
     fig.tight_layout()
-    fig.savefig(out, dpi=150)
+    ck.save_figure(fig, out)
     plt.close(fig)
 
 
@@ -232,7 +228,7 @@ def plot_avg_length(rows: list[dict], out: Path) -> None:
     ax.set_xlabel("Average keyword length (characters)", color=ck.INK_2)
     ax.set_title("Average keyword length", color=ck.INK, fontsize=13, fontweight="bold")
     fig.tight_layout()
-    fig.savefig(out, dpi=150)
+    ck.save_figure(fig, out)
     plt.close(fig)
 
 
@@ -242,7 +238,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("ebnf_dir", nargs="?", default="normalized-ebnf-flavie", type=Path)
     parser.add_argument("--out", default="keyword-counts", type=Path)
+    ck.add_formats_argument(parser)
     args = parser.parse_args()
+    ck.FORMATS[:] = args.formats
 
     rows = properties(args.ebnf_dir)
     args.out.mkdir(parents=True, exist_ok=True)

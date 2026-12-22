@@ -1,21 +1,21 @@
 language,keywords,case_insensitive,has_reserved_words,reserved,contextual,lowercase,uppercase,capitalized,mixed_case,word_logical_ops,literal_words,block_closers,hyphenated,avg_length
 Smalltalk,5,False,True,,,5,0,0,0,,false nil true,,0,4.20
-Lua 5.2,22,False,True,,,22,0,0,0,and not or,false nil true,,0,4.09
-Haskell 98,23,False,True,,,23,0,0,0,,,,0,4.83
+Lua,22,False,True,,,22,0,0,0,and not or,false nil true,,0,4.09
+Haskell,23,False,True,,,23,0,0,0,,,,0,4.83
 Erlang,27,False,True,,,27,0,0,0,and andalso not or orelse xor,,,0,3.93
-Python 2,31,False,True,,,31,0,0,0,and not or,,,0,4.29
+Python,31,False,True,,,31,0,0,0,and not or,,,0,4.29
 JavaScript,34,False,True,,,34,0,0,0,,false null true,,0,4.79
-C99,36,False,True,,,34,0,2,0,,,,0,5.36
+C,36,False,True,,,34,0,2,0,,,,0,5.36
 Dart,44,False,True,26,18,44,0,0,0,,false null true,,0,5.18
-Java 5,51,False,True,,,51,0,0,0,,false null true,,0,5.75
-Modula-3,57,False,True,,,0,57,0,0,and not or,,,0,4.75
+Java,51,False,True,,,51,0,0,0,,false null true,,0,5.75
+Modula,57,False,True,,,0,57,0,0,and not or,,,0,4.75
 Swift,57,False,True,37,20,51,0,3,3,,,,0,5.79
-C++98,61,False,True,,,61,0,0,0,,,,0,6.00
+C++,61,False,True,,,61,0,0,0,,,,0,6.00
 Eiffel,62,True,True,,,56,2,4,0,and not or xor,false true,,0,5.32
 PHP,72,True,True,,,72,0,0,0,and or xor,false null true,for foreach if switch while,0,5.62
-Ada 2005,73,True,True,,,73,0,0,0,and not or xor,null,case if loop record return select,0,5.27
-C# 4.0,105,False,True,77,28,105,0,0,0,,false null true,,0,5.43
-Fortran-90,111,True,False,0,111,111,0,0,0,.and. .eqv. .neqv. .not. .or.,.false. .true.,block blockdata do function if interface module program select subroutine type where,0,6.21
-Delphi 2006,136,True,True,,,136,0,0,0,and not or xor,nil,,0,6.29
-VB6,137,True,True,,,137,0,0,0,and not or xor,nothing,class enum function if property select sub type with,0,5.20
+Ada,73,True,True,,,73,0,0,0,and not or xor,null,case if loop record return select,0,5.27
+C#,105,False,True,77,28,105,0,0,0,,false null true,,0,5.43
+Fortran,111,True,False,0,111,111,0,0,0,.and. .eqv. .neqv. .not. .or.,.false. .true.,block blockdata do function if interface module program select subroutine type where,0,6.21
+Pascal,136,True,True,,,136,0,0,0,and not or xor,nil,,0,6.29
+Visual Basic,137,True,True,,,137,0,0,0,and not or xor,nothing,class enum function if property select sub type with,0,5.20
 COBOL,321,True,True,,,0,321,0,0,and not or,false null true,add call compute declaratives delete divide evaluate if multiply perform program read return rewrite search start string subtract unstring write,69,7.10

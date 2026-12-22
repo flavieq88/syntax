@@ -474,6 +474,38 @@ is invented from scratch. `grammar-zoo-flavie/` itself is never modified;
 this script only reads it and writes the adapted result to
 `grammar-zoo-flavie-adapted/`.
 
+### Known extraction issues, corrected during adaptation
+
+Besides adding rules, the script corrects these bugs in place. Both are
+already present in the source BGF files (Grammar Zoo's extraction from
+each language's specification), not introduced by `normalize_bgf.py`, which
+prints the BGF faithfully. The un-adapted `normalized-ebnf-flavie/` still
+shows the original extraction.
+
+- **Modula-3: the `&` meta-symbol became a terminal.** In the Modula-3
+  report's EBNF, `A & B` means "A or B or both". The extraction copied it
+  into `VariableDecl`, `Formal`, `Field` and `Method` as a literal `"&"`, so
+  e.g. `VariableDecl ::= IDList ":" Type "&" ":=" Expr` demanded
+  `VAR x : INTEGER & := 0;`. These four rules are rewritten as
+  `(A [B]) | B`, for example
+  `VariableDecl ::= IDList ((":" Type [":=" Expr]) | (":=" Expr))`. The two
+  genuine `"&"` terminals (`Addop`'s text concatenation and `OtherChar`) are
+  kept.
+- **C#: wrapped rules were split into alternatives.** Where an ECMA-334
+  rule wraps onto a second (or third) line, the extraction made each line a
+  separate alternative. For example,
+  `class-declaration ::= ([attributes] … "class" identifier [type-parameter-list]) | ([class-base] [type-parameter-constraints-clauses] class-body [";"])`
+  cannot parse `class List<T> where T : IComparable { }`. Seven rules are
+  affected and are joined back into one sequence: `compilation-unit`,
+  `class-declaration`, `struct-declaration`, `interface-declaration`,
+  `delegate-declaration`, `method-header` and
+  `interface-method-declaration`. The `compilation-unit` split was the most
+  severe: it allowed `using` directives *or* declarations in a file, never
+  both. In `interface-method-declaration` the split also dropped an
+  optional marker, making `type-parameter-list` mandatory; it is restored
+  as optional, as in ECMA-334. All other C# rules with alternatives were
+  checked against the specification and are genuine choices.
+
 Usage:
 
 ```text

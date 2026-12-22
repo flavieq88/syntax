@@ -17,8 +17,9 @@ Usage::
 
     python count_keywords.py [EBNF_DIR] [--out OUT_DIR]
 
-Prints a table of counts, and writes ``keyword-counts.csv`` plus three PNG
-plots into OUT_DIR (default ``keyword-counts/``).
+Prints a table of counts, and writes ``keyword-counts.csv`` plus three plots
+into OUT_DIR (default ``keyword-counts/``), each as PNG, SVG and PDF (choose
+with ``--formats``; SVG and PDF keep the text selectable).
 """
 
 from __future__ import annotations
@@ -39,24 +40,24 @@ WORD_RE = re.compile(r'^(?:[A-Za-z][A-Za-z0-9_-]+|\.[A-Za-z]+\.)$')
 
 # Display name for each grammar file, keyed by file-name prefix.
 LANGUAGE_NAMES = {
-    "ada": "Ada 2005",
-    "basic": "VB6",
-    "c-": "C99",
+    "ada": "Ada",
+    "basic": "Visual Basic",
+    "c-": "C",
     "cobol": "COBOL",
-    "cpp": "C++98",
-    "csharp": "C# 4.0",
+    "cpp": "C++",
+    "csharp": "C#",
     "dart": "Dart",
     "eiffel": "Eiffel",
     "erlang": "Erlang",
-    "fortran": "Fortran-90",
-    "haskell": "Haskell 98",
-    "java": "Java 5",
+    "fortran": "Fortran",
+    "haskell": "Haskell",
+    "java": "Java",
     "js": "JavaScript",
-    "lua": "Lua 5.2",
-    "modula": "Modula-3",
-    "pascal": "Delphi 2006",
+    "lua": "Lua",
+    "modula": "Modula",
+    "pascal": "Pascal",
     "php": "PHP",
-    "python": "Python 2",
+    "python": "Python",
     "smalltalk": "Smalltalk",
     "swift": "Swift",
 }
@@ -114,6 +115,27 @@ GRID = "#e4e3df"
 SURFACE = "#fcfcfb"
 PINK = "#d6407a"
 
+# Image formats every plot is written in; set from --formats. Each plot is saved
+# once per format, with the extension of ``out`` swapped.
+FORMATS = ["png", "svg", "pdf"]
+
+
+def save_figure(fig, out: Path) -> None:
+    """Save ``fig`` in every format of FORMATS, keeping text selectable.
+
+    SVG text stays as <text> elements and PDF fonts are embedded as TrueType,
+    so labels can be selected and searched (use the PDF with \\includegraphics).
+    """
+    import matplotlib as mpl
+    with mpl.rc_context({"svg.fonttype": "none", "pdf.fonttype": 42}):
+        for fmt in FORMATS:
+            fig.savefig(out.with_suffix("." + fmt), dpi=150)
+
+
+def add_formats_argument(parser) -> None:
+    parser.add_argument("--formats", nargs="+", default=list(FORMATS),
+                        choices=["png", "svg", "pdf"], help="image formats to write")
+
 
 def _style(ax):
     ax.set_facecolor(SURFACE)
@@ -139,12 +161,10 @@ def plot_counts(keywords: dict[str, set[str]], out: Path) -> None:
     ax.xaxis.grid(True, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     ax.set_xlabel("Keywords in the grammar", color=INK_2)
-    ax.set_title("Number of keywords per language", color=INK,
-                 fontsize=13, fontweight="bold")
     ax.tick_params(axis="y", labelcolor=INK)
     ax.set_xlim(0, max(counts) * 1.08)
     fig.tight_layout()
-    fig.savefig(out, dpi=150)
+    save_figure(fig, out)
     plt.close(fig)
 
 
@@ -186,7 +206,7 @@ def plot_shared_heatmap(keywords: dict[str, set[str]], out: Path) -> None:
     ax.set_title("Keywords shared between languages (case-insensitive)",
                  color=INK, fontsize=13, fontweight="bold")
     fig.tight_layout()
-    fig.savefig(out, dpi=150)
+    save_figure(fig, out)
     plt.close(fig)
 
 
@@ -214,7 +234,7 @@ def plot_most_common(keywords: dict[str, set[str]], out: Path, top: int = 30) ->
     ax.set_title("Most common keywords across languages", color=INK,
                  fontsize=13, fontweight="bold")
     fig.tight_layout()
-    fig.savefig(out, dpi=150)
+    save_figure(fig, out)
     plt.close(fig)
 
 
@@ -225,7 +245,9 @@ def main() -> None:
     parser.add_argument("ebnf_dir", nargs="?", default="normalized-ebnf-flavie", type=Path)
     parser.add_argument("--out", default="keyword-counts", type=Path)
     parser.add_argument("--no-plots", action="store_true")
+    add_formats_argument(parser)
     args = parser.parse_args()
+    FORMATS[:] = args.formats
 
     keywords = count_all(args.ebnf_dir)
     if not keywords:

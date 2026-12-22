@@ -91,6 +91,16 @@ Every addition here is sourced, not invented:
   dialects -- see the comment immediately above `COBOL_ADDITIONS` for the
   two ISO nuances left deliberately unenforced.
 
+Two extraction bugs are corrected in place rather than by addition:
+
+- The Modula-3 grammar copied the report's `&` meta-symbol ("A or B or
+  both") into `VariableDecl`, `Formal`, `Field` and `Method` as a literal
+  terminal; `MODULA_REPLACEMENTS` rewrites those four rules as `(A [B]) | B`.
+- The C# grammar split seven rules that wrap onto a second line in ECMA-334
+  into one alternative per line (e.g. `class-declaration`'s header and its
+  `where … { … }` part became two alternatives); `CSHARP_WRAPPED_RULES`
+  joins them back into one sequence.
+
 Three files are substituted wholesale before the additions below are
 applied, because the Grammar Zoo project already publishes a more mature
 version of each -- see `upstream-fixes/README.md` for exactly which tier
@@ -187,6 +197,26 @@ def _append_productions(path: Path, productions: list[Production]) -> None:
     root = tree.getroot()
     for p in productions:
         root.append(_production_to_xml(p))
+    tree.write(path, encoding="UTF-8", xml_declaration=True)
+
+
+def _replace_productions(path: Path, productions: list[Production]) -> None:
+    """Replace each named production in place, keeping the grammar's rule order."""
+    tree = ET.parse(path)
+    root = tree.getroot()
+    children = list(root)
+    for p in productions:
+        matches = [i for i, el in enumerate(children)
+                   if el.tag.split("}")[-1] == "production"
+                   and el.findtext("nonterminal") == p.nonterminal]
+        if len(matches) != 1:
+            raise ValueError(f"{path.name}: expected one {p.nonterminal!r} production, found {len(matches)}")
+        i = matches[0]
+        new = _production_to_xml(p)
+        new.tail = children[i].tail
+        root.remove(children[i])
+        root.insert(i, new)
+        children[i] = new
     tree.write(path, encoding="UTF-8", xml_declaration=True)
 
 
@@ -369,6 +399,31 @@ EIFFEL_ADDITIONS = [
 # `connected` grammar.bgf)
 MODULA_ADDITIONS = [
     prod("DQUOTE", t('"')),
+]
+
+# The upstream extraction copied the Modula-3 report's `&` meta-symbol into
+# four rules as a literal terminal, so e.g. `VariableDecl ::= IDList ":" Type
+# "&" ":=" Expr` demanded `VAR x : INTEGER & := 0;`. In the report's EBNF,
+# `A & B` means "A or B or both", i.e. `(A [B]) | B`; these four rules are
+# rewritten with that expansion. The two other `"&"` terminals in the file
+# are genuine and kept: `Addop`'s text-concatenation operator, and `OtherChar`.
+MODULA_REPLACEMENTS = [
+    # VariableDecl = IdList (":" Type & ":=" Expr)
+    prod("VariableDecl", seq(n("IDList"), ch(
+        seq(t(":"), n("Type"), opt(seq(t(":="), n("Expr")))),
+        seq(t(":="), n("Expr"))))),
+    # Formal = [Mode] IdList (":" Type & ":=" ConstExpr)
+    prod("Formal", seq(opt(ch(t("VALUE"), t("VAR"), t("READONLY"))), n("IDList"), ch(
+        seq(t(":"), n("Type"), opt(seq(t(":="), n("ConstExpr")))),
+        seq(t(":="), n("ConstExpr"))))),
+    # Field = IdList (":" Type & ":=" ConstExpr)
+    prod("Field", seq(n("IDList"), ch(
+        seq(t(":"), n("Type"), opt(seq(t(":="), n("ConstExpr")))),
+        seq(t(":="), n("ConstExpr"))))),
+    # Method = Ident (Signature & ":=" ProcedureID)
+    prod("Method", seq(n("Ident"), ch(
+        seq(n("Signature"), opt(seq(t(":="), n("ProcedureID")))),
+        seq(t(":="), n("ProcedureID"))))),
 ]
 
 # ============================================================ DART (ANTLR's built-in end-of-stream token)
@@ -609,6 +664,55 @@ ADDITIONS_BY_FILE = {
 }
 
 
+# The upstream C# extraction turned a rule that wraps onto the next line in
+# ECMA-334 into one alternative per line, e.g.
+#   class-declaration ::= ([attributes] … "class" identifier [type-parameter-list])
+#                       | ([class-base] [type-parameter-constraints-clauses] class-body [";"])
+# so `class List<T> where T : IComparable { }` could not be parsed. These
+# rules' alternatives are joined back into one sequence, in order. (Every
+# other C# rule with alternatives was checked against ECMA-334 and is a
+# genuine choice.)
+CSHARP_WRAPPED_RULES = [
+    "compilation-unit",
+    "class-declaration",
+    "struct-declaration",
+    "interface-declaration",
+    "delegate-declaration",
+    "method-header",
+    "interface-method-declaration",
+]
+# The same split also dropped one `opt`: ECMA-334 has
+# `return-type identifier type-parameter-list_opt (` in interface-method-declaration.
+CSHARP_MADE_OPTIONAL = {"interface-method-declaration": "type-parameter-list"}
+
+WRAPPED_RULES_BY_FILE = {
+    "csharp-v4.0-microsoft.bgf": (CSHARP_WRAPPED_RULES, CSHARP_MADE_OPTIONAL),
+}
+
+
+def _join_wrapped_rules(path: Path, names: list[str], made_optional: dict[str, str]) -> None:
+    """Rejoin rules whose one wrapped line was split into alternatives."""
+    productions = {p.nonterminal: p for p in parse(path).productions}
+    joined = []
+    for name in names:
+        expr = productions[name].expression
+        if not isinstance(expr, Choice):
+            raise ValueError(f"{path.name}: {name!r} is not split into alternatives")
+        members: list[Expression] = []
+        for alt in expr.alternatives:
+            members.extend(alt.members if isinstance(alt, Sequence) else (alt,))
+        if name in made_optional:
+            target = n(made_optional[name])
+            members = [opt(m) if m == target else m for m in members]
+        joined.append(prod(name, seq(*members)))
+    _replace_productions(path, joined)
+
+
+REPLACEMENTS_BY_FILE = {
+    "modula-modula-3-src-052.bgf": MODULA_REPLACEMENTS,
+}
+
+
 UPSTREAM_FIXES = Path(__file__).parent / "upstream-fixes"
 
 
@@ -623,6 +727,16 @@ def adapt_directory(input_directory: Path, output_directory: Path) -> int:
         target = output_directory / fixed.name
         if target.exists():
             shutil.copy(fixed, target)
+
+    for filename, productions in REPLACEMENTS_BY_FILE.items():
+        path = output_directory / filename
+        if path.exists():
+            _replace_productions(path, productions)
+
+    for filename, (names, made_optional) in WRAPPED_RULES_BY_FILE.items():
+        path = output_directory / filename
+        if path.exists():
+            _join_wrapped_rules(path, names, made_optional)
 
     changed = 0
     for filename, productions in ADDITIONS_BY_FILE.items():

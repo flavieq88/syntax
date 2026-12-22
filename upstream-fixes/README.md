@@ -18,3 +18,9 @@ addition pass; using the project's own fix is more accurate than
 re-deriving it. They still have genuine lexical-grammar gaps of their own
 (e.g. Eiffel's `Identifier`, C#'s `identifier`/`literal`), which
 `adapt_lexical_grammar.py` fills in on top.
+
+They also still carry two extraction bugs, which `adapt_lexical_grammar.py`
+corrects (see "Known extraction issues" in the top-level README): the
+Modula-3 file has the report's `&` meta-symbol as a literal terminal in four
+rules, and the C# file splits seven rules that wrap onto a second line in
+ECMA-334 into separate alternatives.

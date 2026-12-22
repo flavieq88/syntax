@@ -20,7 +20,7 @@ on the language) and any claim about type-checking strength itself.
 ## 1. Mandatory, optional, or entirely absent type annotations
 
 **Mandatory on ordinary variable and field declarations:** C99, C++98,
-C#, Java 5, Ada, Pascal/Delphi, Modula-3, and Eiffel all put a type slot
+C#, Java 5, Ada, Pascal/Delphi, and Eiffel all put a type slot
 directly into the declaration production itself — e.g.
 `var_decl ::= identlist colon_type [hint_directive] [var_init] ";" NL`
 (Pascal), `Entity_declaration_group ::= Identifier_list Type_mark`
@@ -40,14 +40,15 @@ glossing over:
   `storage-class-specifier` alone, so `static x;` is derivable from the
   CFG; it's the standard's prose constraints (not the grammar) that
   require at least one type specifier since C99 dropped implicit `int`.
-- **Modula-3**'s captured `VariableDecl ::= IDList ":" Type "&" ":=" Expr`
-  (and the same shape in `Formal` and `Field`) contains a literal `"&"`
-  terminal. That is an extraction artifact: in the Modula-3 report's own
-  EBNF, `A & B` is meta-notation for "A or B or both," so per the report
-  (general language knowledge) `VAR x := 5;` is legal with the type
-  inferred from the initializer. Read literally, the grammar here makes
-  the type mandatory; read as intended, Modula-3 belongs closer to the
-  inference discussion below.
+- **Modula-3** makes the type optional when there is an initializer:
+  `VariableDecl ::= IDList ((":" Type [":=" Expr]) | (":=" Expr))`, and the
+  same shape in `Formal` and `Field`. So `VAR x : INTEGER;`, `VAR x := 5;`
+  (type inferred from the initializer) and `VAR x : INTEGER := 5;` are all
+  legal, which puts Modula-3 with the inference discussion below rather
+  than with the mandatory group. (The extracted grammar had
+  `IDList ":" Type "&" ":=" Expr` here, copying the Modula-3 report's `&`
+  meta-symbol, "A or B or both", as a literal terminal; the adaptation
+  step rewrites it. See `adapt_lexical_grammar.py`, `MODULA_REPLACEMENTS`.)
 
 **Entirely absent — no type-annotation production exists anywhere in the
 grammar:**

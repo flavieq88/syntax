@@ -294,7 +294,7 @@ clause head.
 | Python | `fpdef_test ::= (endofline)* fpdef [is_test] [endofline]`, `is_test ::= "=" (endofline)* test` |
 | Swift | `parameter ::= ... type_annotation [default_argument_clause]`, `default_argument_clause ::= "=" expression` |
 | Basic (VB6) | `subprogram_argument ::= ["optional"] ... [equals_expn]` — notably requires an explicit `optional` keyword *in addition to* the default value, where every other language treats "has a default" as sufficient by itself to make a parameter optional |
-| Modula-3 | grammar has `Formal ::= [mode] IDList ":" Type "&" ":=" ConstExpr` — but the `":=" ConstExpr` is *not* bracketed optional, and the literal `"&"` immediately before it doesn't correspond to any real Modula-3 syntax. The same `"&" ":="` pair also appears verbatim in `VariableDecl`, `Field`, and `Method`, which strongly suggests a bug introduced by the Grammar Zoo's automated "connect" mutation (see `upstream-fixes/README.md`) rather than a real language feature captured correctly — real Modula-3 *does* allow `x: T := default` on formals, so this looks like a corpus defect, not a design choice |
+| Modula-3 | `Formal ::= [mode] IDList ((":" Type [":=" ConstExpr]) \| (":=" ConstExpr))` — a default is optional, and when given the type may be left off and inferred from it (`PROCEDURE P(x := 5)`) |
 | C99, Java, JS (this grammar), Fortran-90, Eiffel, Lua, Erlang, Smalltalk | none |
 
 VB6's `["optional"] ... [equals_expn]` is the one genuine oddity here: it's
@@ -805,14 +805,14 @@ just a shorter-arity clause that calls the longer one; and Smalltalk's
 selectors encode the argument count (`at:` vs. `at:put:`), so the same
 overloading-by-name approach applies.
 
-**Why Modula-3's status is unclear.** As noted in §4's table, the fetched
-`Formal` production for Modula-3 has a non-optional `"&" ":=" ConstExpr`
-tail that doesn't match any real Modula-3 syntax, and the identical `"&"
-":="` pair recurs in three unrelated productions (`VariableDecl`, `Field`,
-`Method`) — evidence of an automated grammar-mutation bug in the Grammar
-Zoo's "connected" tier (see `upstream-fixes/README.md`) rather than a
-genuine design absence. Real Modula-3 does support `x: T := default` on
-formals.
+**A note on Modula-3's grammar.** The extracted grammar had
+`Formal ::= [mode] IDList ":" Type "&" ":=" ConstExpr`, with the same
+`"&" ":="` pair in `VariableDecl`, `Field` and `Method`. The `&` is the
+Modula-3 report's meta-symbol for "A or B or both", which the extraction
+copied in as a literal terminal, so the rule read literally demanded
+`x : T & := 0`. The adaptation step (`adapt_lexical_grammar.py`,
+`MODULA_REPLACEMENTS`) rewrites all four rules as `(A [B]) | B`, giving
+the real language's optional `x: T := default` shown in §4's table.
 
 ### Return-value convention (§5)
 

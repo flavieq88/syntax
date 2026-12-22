@@ -1,0 +1,74 @@
+concept,languages,Smalltalk,Lua,Haskell,Erlang,Python,JavaScript,C,Dart,Java,Swift,Modula,Eiffel,C++,Ada,PHP,C#,Fortran,Pascal,Visual Basic,COBOL
+if,19,,if,if,if,if,if,if,if,if,if,if,if,if,if,if,if,if,if,if,if
+else,18,,else,else,,else,else,else,else,else,else,else,else,else,else,else,else,else,else,else,else
+multi-way branch,17,,,case,case,,case/switch,case/switch,case/switch,case/switch,case/switch,case,inspect,case/switch,case,case/switch,case/switch,case/selectcase,case,case/select,evaluate
+do (loop/block),16,,do,do,,,do,do,do,do,do,do,do,do,do,do,do,do,do,do,
+while loop,15,,while,,,while,while,while,while,while,while,while,,while,while,while,while,while,while,while,
+break / exit loop,14,,break,,,break,break,break,break,break,break,exit,,break,exit,break,break,exit,,exit,
+for loop,14,,for,,,for,for,for,for,for,for,for,,for,for,for/foreach,for/foreach,,for,for,
+return,14,,return,,,return,return,return,return,return,return,return,,return,return,return,return,return,,return,
+import,13,,,import,,import,,,import,import,import,import,use,using,use/with,include/require,using,include/use,uses,,
+catch / handler,12,,,,catch,except,catch,,catch,catch,,except,rescue,catch,exception,catch,catch,,except,,
+class,12,,,class,,class,class,,class,class,class,,class,class,,class,class,,class,class,
+false,12,false,false,,,,false,,false,false,,,false,false,,false,false,.false.,,false,false
+true,12,true,true,,,,true,,true,true,,,true,true,,true,true,.true.,,true,true
+logical and,11,,and,,and/andalso,and,,,,,,and,and,,and,and,,.and.,and,and,and
+logical or,11,,or,,or/orelse,or,,,,,,or,or,,or,or,,.or.,or,or,or
+module / package,11,,,module,,,,,library,package,,module,,namespace,package,,namespace,module/program,library/package/program/unit,module,unit
+null / nil,11,nil,nil,,,,null,,null,null,,,,,null,null,null,,nil,nothing/null,null
+variable declaration,11,,local,let,,,var,,var,,let/var,var,local,,,var,var,,local/var,dim,
+constant,10,,,,,,const,const,const,,,const,,const,constant,const,const,,const,const,
+continue / next iteration,10,,,,,continue,continue,continue,continue,continue,continue,,,continue,,continue,continue,cycle,,,
+default branch,10,,,,,,default,default,default,default,default,,,default,others,default,default,default,,,
+function definition,10,,function,,,def,function,,,,func,procedure,,,function/procedure,function,,function/procedure/subroutine,function/procedure,function/sub,
+logical not,10,,not,,not,not,,,,,,not,not,,not,,,.not.,not,not,not
+object creation,10,,,,,,new,,new,new,new,,create,new,new,new,new,,,new,
+throw / raise,10,,,,,raise,throw,,throw,throw,,raise,,throw,raise,throw,throw,,raise,,
+try,10,,,,try,try,try,,try,try,,try,,try,,try,try,,try,,
+goto,9,,goto,,,,,goto,,,,,,goto,goto,,goto,go/goto,goto,goto,go
+interface / protocol,9,,,,,,,,interface,interface,protocol,interface,,,interface,interface,interface,interface,interface,,
+self reference,9,self,,,,,this,,this,this,self,,current,this,,,this,,,me,
+static member,9,,,,,,,static,static,static,static,,,static,,static,static,,static,shared/static,
+struct / record,9,,,,,,,struct,,,struct,record,,struct,record,,struct,type,record,type,
+then,9,,then,then,,,,,,,,then,then,,then,,,then,then,then,then
+block end,8,,end,,end,,,,,,,end,end,,end,,,end,end,end,
+else-if,8,,elseif,,,elif,,,,,,elsif,elseif,,elsif,elseif,,elseif,,elseif,
+external / foreign,8,,,,,,,extern,native,native,,,external,extern,,,extern,external,external,,
+float type,8,,,,,,,double/float,,double/float,,,,double/float,,double/float/real,double/float,double/real,double/real/single,double/single,
+integer type,8,,,,,,,int/long/short,,int/long/short,,,,int/long/short,,int/integer,int/long/short,integer,integer,integer/long,
+private,8,,,,,,,,,private,,,,private,private,private,private,private,private,private,
+type definition,8,,,newtype/type,,,,typedef,typedef,,typealias,type,,typedef,subtype/type,,,,type,,
+abstract,7,,,,,,,,abstract,abstract,,,deferred,,abstract,abstract,abstract,,abstract,,
+char type,7,,,,,,,char,,char,,,,char/wchar_t,character,,char,character,char,,
+finally,7,,,,,finally,finally,,finally,finally,,finally,,,,,finally,,finally,,
+public,7,,,,,,,,,public,,,,public,,public,public,public,public,public,
+type test,7,,,,,,instanceof,,is,instanceof,is,,,,,instanceof,is,,is,,
+boolean type,6,,,,,,,,,boolean,,,,bool,,bool/boolean,bool,logical,boolean,,
+deallocate / unbind,6,,,,,del,delete,,,,,,,delete,,unset,,deallocate,,erase,
+enum,6,,,,,,,enum,,enum,enum,,,enum,,,enum,,,enum,
+property get/set,6,,,,,,get/set,,get/set,,get/set,,,,,,get/property/set,,property,get/property,
+protected,6,,,,,,,,,protected,,,,protected,protected,protected,protected,,protected,,
+repeat/until loop,6,,repeat/until,,,,,,,,,repeat/until,until,,,,,,repeat/until,until,until
+void type,6,,,,,,void,void,void,void,,,,void,,,void,,,,
+xor,6,,,,xor,,,,,,,,xor,,xor,xor,,,xor,xor,
+final / sealed,5,,,,,,,,final,final,,,frozen,,,final,sealed,,,,
+implements,5,,,,,,,,implements,implements,,,,,,implements,,,implements,implements,
+inheritance,5,,,,,,,,extends,extends,,,inherit,,,extends,,,inherited,,
+modulo / remainder,5,,,,rem,,,,,,,mod,,,mod/rem,,,,mod,mod,
+operator overloading,5,,,,,,,,operator,,operator,,,operator,,,operator,operator,,,
+override,5,,,,,,,,,,override,,redefine,,overriding,,override,,override,,
+plain loop,5,,,,,,,,,,,loop,loop,,loop,,,,,loop,perform
+print,5,,,,,print,,,,,,,,,,echo/print,,print,,print,display
+superclass reference,5,super,,,,,,,super,super,super,,,,,,base,,,,
+synchronization,5,,,,,,,,,synchronized,,lock,,,synchronized,,lock,,,,lock
+type query,5,,,,,,typeof,,,,dynamictype,,,typeid,,,typeof,,,typeof,
+assert,4,,,,,assert,,,assert,assert,,,check,,,,,,,,
+block begin,4,,,,begin,,,,,,,begin,,,begin,,,,begin,,
+integer division,4,,,,div,,,,,,,div,,,,div,,,div,,
+string type,4,,,,,,,,,,,,,,,string,string,,string,string,
+anonymous function,3,,,,fun,lambda,,,,,,,agent,,,,,,,,
+virtual,3,,,,,,,,,,,,,virtual,,,virtual,,virtual,,
+generic / template,2,,,,,,,,,,,,,template,generic,,,,,,
+sizeof,2,,,,,,,sizeof,,,,,,sizeof,,,,,,,
+union,2,,,,,,,union,,,,,,union,,,,,,,
+yield,2,,,,,yield,,,,,,,,,,,yield,,,,

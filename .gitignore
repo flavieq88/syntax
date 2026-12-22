@@ -55,7 +55,12 @@ Thumbs.db
 # Python caches
 __pycache__/
 
-# Generated outputs (rebuild with: python -m syntax_tools.build --railroad --figures --mining)
-output/figures/
-output/railroad/
-output/mining/
+# Generated outputs: everything in output/ except the two EBNF folders
+# (rebuild with: python -m syntax_tools.build --railroad --figures --mining)
+output/*
+!output/ebnf-adapted/
+!output/ebnf-extracted/
+
+# Rendered pages and images, anywhere in the repository
+*.html
+*.png

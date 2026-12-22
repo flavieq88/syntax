@@ -1,6 +1,6 @@
 import unittest
 
-from render_analysis_html import render_report
+from syntax_tools.analysis.render_analysis_html import render_report
 
 
 class RenderAnalysisHTMLTests(unittest.TestCase):

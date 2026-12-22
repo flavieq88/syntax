@@ -1,1 +1,2 @@
 railroad-diagrams==3.0.1
+matplotlib>=3.5

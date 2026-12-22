@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from bgf_mining import mine_corpus, terminal_class
+from syntax_tools.analysis.bgf_mining import mine_corpus, terminal_class
 
 
 class BGFMiningTests(unittest.TestCase):

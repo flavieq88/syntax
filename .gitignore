@@ -51,3 +51,10 @@ Thumbs.db
 *.mov
 *.wmv
 
+
+# Python caches
+__pycache__/
+
+# Generated outputs (rebuild with: python -m syntax_tools.build --figures --mining)
+output/figures/
+output/mining/

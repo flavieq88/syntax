@@ -1,7 +1,7 @@
 import unittest
 
-from bgf_analysis import analyze_production_shapes, format_analysis, production_shape
-from bgf_parser import (
+from syntax_tools.analysis.bgf_analysis import analyze_production_shapes, format_analysis, production_shape
+from syntax_tools.grammar.bgf_parser import (
     Grammar,
     Nonterminal,
     Production,

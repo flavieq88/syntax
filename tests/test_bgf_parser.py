@@ -1,7 +1,9 @@
 from pathlib import Path
 import unittest
 
-from bgf_parser import (
+from syntax_tools import paths
+
+from syntax_tools.grammar.bgf_parser import (
     BGFParseError,
     Choice,
     Empty,
@@ -99,14 +101,14 @@ class BGFParserTests(unittest.TestCase):
                 )})()
             )
 
-    def test_entire_grammar_zoo_parses(self):
-        corpus = Path(__file__).parents[1] / "grammar-zoo"
-        files = sorted(corpus.glob("*.bgf"))
-        self.assertEqual(len(files), 585)
-        for path in files:
-            with self.subTest(path=path.name):
-                grammar = parse(path)
-                self.assertIsInstance(grammar.productions, tuple)
+    def test_whole_corpus_parses(self):
+        for corpus in (paths.EXTRACTED, paths.ADAPTED, paths.UPSTREAM_FIXES):
+            files = sorted(corpus.glob("*.bgf"))
+            self.assertEqual(len(files), 3 if corpus == paths.UPSTREAM_FIXES else 20)
+            for path in files:
+                with self.subTest(path=f"{corpus.name}/{path.name}"):
+                    grammar = parse(path)
+                    self.assertIsInstance(grammar.productions, tuple)
 
 
 if __name__ == "__main__":

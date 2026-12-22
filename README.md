@@ -1,12 +1,13 @@
 # BGF grammar parsing and structural analysis
 
-This repository contains Python tools for parsing the BGF grammars in
-`grammar-zoo`, converting them to a readable canonical notation, and mining
-recurring structural shapes across a corpus.
+This repository compares the syntax of 20 programming languages through their
+grammars from the [Grammar Zoo](https://slebok.github.io/zoo/). It contains
+the grammars, a Python package for parsing, normalizing, adapting and drawing
+them, and the generated outputs.
 
-Most tools use only the Python standard library. Python 3.10 or later is
-required. `railroad_bgf.py` additionally needs the `railroad-diagrams`
-package (see `requirements.txt`):
+Python 3.10 or later is required. Most tools use only the standard library;
+railroad diagrams need `railroad-diagrams` and the keyword figures need
+`matplotlib` (see `requirements.txt`):
 
 ```bash
 pip install -r requirements.txt
@@ -14,109 +15,63 @@ pip install -r requirements.txt
 
 ## Repository layout
 
-| Path | Purpose |
-|---|---|
-| `grammar-zoo/` | Complete input corpus of BGF XML grammars |
-| `grammar-zoo-curated/` | Smaller curated input corpus |
-| `grammar-zoo-flavie/` | Curated input corpus (one grammar per language, incl. JavaScript), extracted tier, unmodified |
-| `grammar-zoo-flavie-adapted/` | Same corpus, adapted: lexical-grammar gaps filled in (see below) |
-| `upstream-fixes/` | Three grammars substituted from Grammar Zoo's own more-mature tier before adaptation |
-| `bgf_parser.py` | Typed BGF AST, XML parser, and canonical pretty-printer |
-| `normalize_bgf.py` | Convert every BGF file in a directory to `.ebnf` text |
-| `bgf_analysis.py` | Normalize and count complete production shapes |
-| `analyze_bgf.py` | Produce one production-shape report per grammar |
-| `bgf_mining.py` | Mine recurring subtrees, structural patterns, and containment evidence |
-| `mine_bgf.py` | Produce a corpus-wide mining report in JSON |
-| `render_analysis_html.py` | Convert the mining JSON into an interactive HTML report |
-| `railroad_bgf.py` | Render every production as a railroad diagram, one HTML page per grammar |
-| `check_bgf_references.py` | Report nonterminal references with no matching production in the same grammar |
-| `adapt_lexical_grammar.py` | Fill in `grammar-zoo-flavie`'s lexical-grammar gaps, sourced not invented |
-| `tests/` | Unit and corpus-wide tests |
-| `dangling-else-analysis.md` | How each `grammar-zoo-flavie` language resolves the dangling-else ambiguity |
-| `number-tokens-analysis.md` | How each language keeps numbers and names apart, and the letters used inside numeric literals |
-| `keywords-analysis.md` | Keyword counts, shared keywords with different meanings, and the readability/writability/reliability trade-offs |
+```text
+syntax_tools/            Python package (run modules from the repository root)
+  grammar/               parse, normalize, adapt, check and draw grammars
+  analysis/              production shapes, recurring structures, keyword analyses
+  paths.py               every folder location below, in one place
+  build.py               rebuilds every generated output in order
+grammars/
+  extracted/             input: the 20 grammars, Grammar Zoo extracted tier, unmodified
+  upstream-fixes/        input: 3 grammars from Grammar Zoo's more-mature tiers
+  adapted/               final grammars: lexical gaps filled in, extraction bugs fixed
+output/
+  ebnf/                  final grammars as canonical EBNF text
+  ebnf-extracted/        extracted grammars as EBNF (keyword counts use these)
+  railroad/              one railroad-diagram HTML page per final grammar
+  figures/               keyword tables and plots (generated, not committed)
+  mining/                recurring-structure report (generated, not committed)
+tests/                   unit and corpus tests
+```
 
-Generated results currently live in:
-
-| Path | Contents |
+| Module | Purpose |
 |---|---|
-| `normalized-ebnf/` | One canonical `.ebnf` file per full-corpus grammar |
-| `normalized-ebnf-flavie/` | One canonical `.ebnf` file per `grammar-zoo-flavie` grammar |
-| `normalized-ebnf-flavie-adapted/` | One canonical `.ebnf` file per `grammar-zoo-flavie-adapted` grammar |
-| `production-shape-analysis/` | One `.shapes.txt` report per full-corpus grammar |
-| `railroad-diagrams-flavie/` | One railroad-diagram `.html` page per `grammar-zoo-flavie` grammar |
-| `railroad-diagrams-flavie-adapted/` | One railroad-diagram `.html` page per `grammar-zoo-flavie-adapted` grammar |
-| `corpus-analysis/recurring-structures.json` | Full-corpus subtree and pattern data |
-| `corpus-analysis/recurring-structures.html` | Interactive full-corpus report |
-| `corpus-analysis/curated-recurring-structures.json` | Curated-corpus data |
-| `corpus-analysis/curated-recurring-structures.html` | Interactive curated report |
-| `corpus-analysis/flavie-adapted-recurring-structures.json` | `grammar-zoo-flavie-adapted` subtree and pattern data |
-| `corpus-analysis/flavie-adapted-recurring-structures.html` | Interactive `grammar-zoo-flavie-adapted` report |
+| `grammar/bgf_parser.py` | Typed BGF AST, XML parser, and canonical pretty-printer |
+| `grammar/normalize_bgf.py` | Convert every BGF file in a directory to `.ebnf` text |
+| `grammar/adapt_lexical_grammar.py` | Build `grammars/adapted/`: fill in lexical-grammar gaps, sourced not invented, and fix known extraction bugs |
+| `grammar/check_bgf_references.py` | Report nonterminal references with no matching production in the same grammar |
+| `grammar/railroad_bgf.py` | Render every production as a railroad diagram, one HTML page per grammar |
+| `grammar/railroad_to_pdf.py` | Export one rule's railroad diagram to a PDF with selectable text |
+| `analysis/bgf_analysis.py` | Normalize and count complete production shapes |
+| `analysis/analyze_bgf.py` | Produce one production-shape report per grammar |
+| `analysis/bgf_mining.py` | Mine recurring subtrees, structural patterns, and containment evidence |
+| `analysis/mine_bgf.py` | Produce a corpus-wide mining report in JSON |
+| `analysis/render_analysis_html.py` | Convert the mining JSON into an interactive HTML report |
+| `analysis/count_keywords.py` | Count each language's keywords; tables and plots |
+| `analysis/keyword_properties.py` | Keyword properties (case, reserved vs contextual, block closers, ...) |
+| `analysis/keyword_concepts.py` | Keywords and keyword concepts shared between languages |
 
 ## Quick start
 
-Run the tests:
+Run every command from the repository root.
 
 ```bash
-python3 -m unittest discover -v
+python3 -m unittest discover -v            # run the tests
+python3 -m syntax_tools.build              # rebuild grammars/adapted and output/{ebnf,ebnf-extracted,railroad}
+python3 -m syntax_tools.build --figures --mining   # also the keyword figures and the mining report
 ```
 
-Regenerate the main artifacts:
+Each tool also runs on its own, e.g.
 
 ```bash
-python3 normalize_bgf.py grammar-zoo normalized-ebnf
-python3 analyze_bgf.py grammar-zoo production-shape-analysis
-
-python3 mine_bgf.py \
-  grammar-zoo \
-  corpus-analysis/recurring-structures.json \
-  --minimum-frequency 2 \
-  --examples 5
-
-python3 render_analysis_html.py \
-  corpus-analysis/recurring-structures.json \
-  corpus-analysis/recurring-structures.html
-```
-
-Analyze the curated corpus:
-
-```bash
-python3 mine_bgf.py \
-  grammar-zoo-curated \
-  corpus-analysis/curated-recurring-structures.json \
-  --minimum-frequency 2 \
-  --examples 5
-
-python3 render_analysis_html.py \
-  corpus-analysis/curated-recurring-structures.json \
-  corpus-analysis/curated-recurring-structures.html
-```
-
-Analyze the adapted `grammar-zoo-flavie` corpus:
-
-```bash
-python3 mine_bgf.py \
-  grammar-zoo-flavie-adapted \
-  corpus-analysis/flavie-adapted-recurring-structures.json \
-  --minimum-frequency 2 \
-  --examples 5
-
-python3 render_analysis_html.py \
-  corpus-analysis/flavie-adapted-recurring-structures.json \
-  corpus-analysis/flavie-adapted-recurring-structures.html
-```
-
-Regenerate the `grammar-zoo-flavie` artifacts:
-
-```bash
-python3 normalize_bgf.py grammar-zoo-flavie normalized-ebnf-flavie
-python3 railroad_bgf.py grammar-zoo-flavie railroad-diagrams-flavie
+python3 -m syntax_tools.grammar.normalize_bgf grammars/adapted output/ebnf
+python3 -m syntax_tools.grammar.railroad_to_pdf output/railroad/c-c99-iso-9899-tc3.html direct-declarator
 ```
 
 The HTML files are self-contained and can be opened directly in a browser; no
 web server is needed.
 
-## `bgf_parser.py`: parser, AST, and pretty-printer
+## `grammar/bgf_parser.py`: parser, AST, and pretty-printer
 
 The parser reads BGF XML into an immutable typed AST. XML namespace prefixes
 and formatting are normalized, while grammar-level information is retained.
@@ -126,9 +81,9 @@ than being silently discarded.
 Basic use:
 
 ```python
-from bgf_parser import parse, format_grammar
+from syntax_tools.grammar.bgf_parser import parse, format_grammar
 
-grammar = parse("grammar-zoo/c-c90-rascal.bgf")
+grammar = parse("grammars/adapted/c-c99-iso-9899-tc3.bgf")
 print(grammar.roots)
 print(grammar.productions[0])
 print(format_grammar(grammar))
@@ -193,12 +148,12 @@ empty
 `select(...)` preserves BGF selector metadata. It does not change the language
 recognized by the enclosed expression.
 
-## `normalize_bgf.py`: normalize a directory
+## `grammar/normalize_bgf.py`: normalize a directory
 
 Usage:
 
 ```text
-python3 normalize_bgf.py INPUT_DIRECTORY OUTPUT_DIRECTORY
+python3 -m syntax_tools.grammar.normalize_bgf INPUT_DIRECTORY OUTPUT_DIRECTORY
 ```
 
 Only top-level `*.bgf` files are processed. Each input file produces a file
@@ -207,10 +162,10 @@ with the same stem and an `.ebnf` extension.
 Example:
 
 ```bash
-python3 normalize_bgf.py grammar-zoo normalized-ebnf
+python3 -m syntax_tools.grammar.normalize_bgf grammars/adapted output/ebnf
 ```
 
-## `bgf_analysis.py`: complete production shapes
+## `analysis/bgf_analysis.py`: complete production shapes
 
 This module analyzes only complete production right-hand sides. Its central
 function is:
@@ -250,12 +205,12 @@ seplistplus(N, ",")
 `format_analysis()` renders the result deterministically, sorting shapes by
 decreasing frequency and then lexically.
 
-## `analyze_bgf.py`: one shape report per grammar
+## `analysis/analyze_bgf.py`: one shape report per grammar
 
 Usage:
 
 ```text
-python3 analyze_bgf.py INPUT_DIRECTORY OUTPUT_DIRECTORY
+python3 -m syntax_tools.analysis.analyze_bgf INPUT_DIRECTORY OUTPUT_DIRECTORY
 ```
 
 Each input `name.bgf` produces `name.shapes.txt`. A report contains the number
@@ -265,10 +220,10 @@ shape with its frequency.
 Example:
 
 ```bash
-python3 analyze_bgf.py grammar-zoo production-shape-analysis
+python3 -m syntax_tools.analysis.analyze_bgf grammars/adapted output/shapes
 ```
 
-## `bgf_mining.py`: recurring subtrees and structural evidence
+## `analysis/bgf_mining.py`: recurring subtrees and structural evidence
 
 This analysis considers every AST subtree, not only complete production RHSs.
 Selectors remain transparent, nonterminal names become `N`, and exact terminals
@@ -361,12 +316,12 @@ sequence("(", sepliststar(N, ","), ")")
 with separate occurrence, language, and production counts for that containment
 relationship.
 
-## `mine_bgf.py`: produce the JSON report
+## `analysis/mine_bgf.py`: produce the JSON report
 
 Usage:
 
 ```text
-python3 mine_bgf.py INPUT_DIRECTORY OUTPUT_JSON \
+python3 -m syntax_tools.analysis.mine_bgf INPUT_DIRECTORY OUTPUT_JSON \
   [--minimum-frequency N] [--examples N]
 ```
 
@@ -379,12 +334,12 @@ Options:
 
 Only top-level `*.bgf` files in the input directory are analyzed.
 
-## `render_analysis_html.py`: interactive report
+## `analysis/render_analysis_html.py`: interactive report
 
 Usage:
 
 ```text
-python3 render_analysis_html.py INPUT_JSON OUTPUT_HTML
+python3 -m syntax_tools.analysis.render_analysis_html INPUT_JSON OUTPUT_HTML
 ```
 
 The generated page embeds the complete JSON report and requires no external
@@ -404,7 +359,7 @@ The default terminal filter is **Has at least one terminal**, which hides purely
 structural records such as `N`, `sequence(N, N)`, `epsilon`, and `plus(N)`.
 Choose **Any terminal content** to include them.
 
-## `railroad_bgf.py`: railroad diagrams
+## `grammar/railroad_bgf.py`: railroad diagrams
 
 Converts each production's expression tree directly from the typed BGF AST
 into a diagram built with the `railroad-diagrams` package, then renders one
@@ -414,7 +369,7 @@ production (with a jump-link table of contents and root productions marked).
 Usage:
 
 ```text
-python3 railroad_bgf.py INPUT_DIRECTORY OUTPUT_DIRECTORY
+python3 -m syntax_tools.grammar.railroad_bgf INPUT_DIRECTORY OUTPUT_DIRECTORY
 ```
 
 Only top-level `*.bgf` files are processed. Each input file produces a file
@@ -424,10 +379,10 @@ Example:
 
 ```bash
 pip install -r requirements.txt
-python3 railroad_bgf.py grammar-zoo-flavie railroad-diagrams-flavie
+python3 -m syntax_tools.grammar.railroad_bgf grammars/adapted output/railroad
 ```
 
-## `check_bgf_references.py`: reference-integrity audit
+## `grammar/check_bgf_references.py`: reference-integrity audit
 
 For each grammar, checks that every nonterminal referenced by a production is
 either a `Terminal` or names a production defined somewhere in that same
@@ -438,13 +393,13 @@ productions that cite it), and exits non-zero if any grammar has a problem.
 Usage:
 
 ```text
-python3 check_bgf_references.py INPUT_DIRECTORY
+python3 -m syntax_tools.grammar.check_bgf_references INPUT_DIRECTORY
 ```
 
 Example:
 
 ```bash
-python3 check_bgf_references.py grammar-zoo-flavie
+python3 -m syntax_tools.grammar.check_bgf_references grammars/extracted
 ```
 
 Many BGF extractions intentionally omit the lexical grammar (e.g. ISO
@@ -452,13 +407,13 @@ standards separate lexical elements like `identifier` and `string-literal`
 from the phrase-structure grammar) or reference a TXL scanner's built-in
 token classes (`SPOFF`/`SPON`, `IN`/`EX`, `id`, `number`, `stringlit`, ...).
 These names are undefined by design in the source corpus — this tool reports
-them rather than inventing definitions for them. `grammar-zoo-flavie-adapted/`
+them rather than inventing definitions for them. `grammars/adapted/`
 (see next section) is the corpus with those gaps actually filled in; running
 this checker against it reports 20/20 grammars clean.
 
-## `adapt_lexical_grammar.py`: filling in the lexical grammar
+## `grammar/adapt_lexical_grammar.py`: filling in the lexical grammar
 
-`check_bgf_references.py` shows that 19 of the 20 `grammar-zoo-flavie`
+`check_bgf_references.py` shows that 19 of the 20 extracted
 grammars reference nonterminals with no production in the same file — either
 because the original fetched source only covers phrase-structure syntax (the
 ISO C99/C++98/C# standards keep their lexical grammar in a separate clause),
@@ -470,16 +425,16 @@ see the module docstring in `adapt_lexical_grammar.py` for the full,
 per-language account of exactly where every addition was sourced from (the
 real fetched TXL grammars in the upstream repo, the TXL reference manual,
 ECMA-367, the ISO C/C++ standards, ECMA-334, and Ada 2005 RM 2.1) — nothing
-is invented from scratch. `grammar-zoo-flavie/` itself is never modified;
+is invented from scratch. `grammars/extracted/` itself is never modified;
 this script only reads it and writes the adapted result to
-`grammar-zoo-flavie-adapted/`.
+`grammars/adapted/`.
 
 ### Known extraction issues, corrected during adaptation
 
 Besides adding rules, the script corrects these bugs in place. Both are
 already present in the source BGF files (Grammar Zoo's extraction from
 each language's specification), not introduced by `normalize_bgf.py`, which
-prints the BGF faithfully. The un-adapted `normalized-ebnf-flavie/` still
+prints the BGF faithfully. The un-adapted `output/ebnf-extracted/` still
 shows the original extraction.
 
 - **Modula-3: the `&` meta-symbol became a terminal.** In the Modula-3
@@ -509,15 +464,14 @@ shows the original extraction.
 Usage:
 
 ```text
-python3 adapt_lexical_grammar.py INPUT_DIRECTORY OUTPUT_DIRECTORY
+python3 -m syntax_tools.grammar.adapt_lexical_grammar [INPUT_DIRECTORY OUTPUT_DIRECTORY]
 ```
 
 Example:
 
 ```bash
-python3 adapt_lexical_grammar.py grammar-zoo-flavie grammar-zoo-flavie-adapted
-python3 normalize_bgf.py grammar-zoo-flavie-adapted normalized-ebnf-flavie-adapted
-python3 railroad_bgf.py grammar-zoo-flavie-adapted railroad-diagrams-flavie-adapted
+python3 -m syntax_tools.grammar.adapt_lexical_grammar      # grammars/extracted -> grammars/adapted
+python3 -m syntax_tools.build                                # or rebuild everything downstream too
 ```
 
 ## Tests
@@ -531,7 +485,7 @@ python3 -m unittest discover -v
 The test suite covers parsing, AST distinctions, canonical formatting,
 production-shape normalization, recurring-structure mining, containment
 evidence, HTML embedding, and generated JavaScript safety. It also parses every
-grammar in the full `grammar-zoo` corpus.
+grammar in `grammars/extracted/`, `grammars/adapted/` and `grammars/upstream-fixes/`.
 
 
 ## Related work

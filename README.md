@@ -26,9 +26,9 @@ grammars/
   upstream-fixes/        input: 3 grammars from Grammar Zoo's more-mature tiers
   adapted/               final grammars: lexical gaps filled in, extraction bugs fixed
 output/
-  ebnf/                  final grammars as canonical EBNF text
+  ebnf-adapted/          final grammars as canonical EBNF text
   ebnf-extracted/        extracted grammars as EBNF (keyword counts use these)
-  railroad/              one railroad-diagram HTML page per final grammar
+  railroad/              railroad-diagram HTML pages (generated, not committed)
   figures/               keyword tables and plots (generated, not committed)
   mining/                recurring-structure report (generated, not committed)
 tests/                   unit and corpus tests
@@ -57,14 +57,14 @@ Run every command from the repository root.
 
 ```bash
 python3 -m unittest discover -v            # run the tests
-python3 -m syntax_tools.build              # rebuild grammars/adapted and output/{ebnf,ebnf-extracted,railroad}
-python3 -m syntax_tools.build --figures --mining   # also the keyword figures and the mining report
+python3 -m syntax_tools.build              # rebuild grammars/adapted and output/{ebnf-adapted,ebnf-extracted}
+python3 -m syntax_tools.build --railroad --figures --mining   # also diagrams, keyword figures, mining report
 ```
 
 Each tool also runs on its own, e.g.
 
 ```bash
-python3 -m syntax_tools.grammar.normalize_bgf grammars/adapted output/ebnf
+python3 -m syntax_tools.grammar.normalize_bgf grammars/adapted output/ebnf-adapted
 python3 -m syntax_tools.grammar.railroad_to_pdf output/railroad/c-c99-iso-9899-tc3.html direct-declarator
 ```
 
@@ -162,7 +162,7 @@ with the same stem and an `.ebnf` extension.
 Example:
 
 ```bash
-python3 -m syntax_tools.grammar.normalize_bgf grammars/adapted output/ebnf
+python3 -m syntax_tools.grammar.normalize_bgf grammars/adapted output/ebnf-adapted
 ```
 
 ## `analysis/bgf_analysis.py`: complete production shapes

@@ -55,6 +55,7 @@ Thumbs.db
 # Python caches
 __pycache__/
 
-# Generated outputs (rebuild with: python -m syntax_tools.build --figures --mining)
+# Generated outputs (rebuild with: python -m syntax_tools.build --railroad --figures --mining)
 output/figures/
+output/railroad/
 output/mining/

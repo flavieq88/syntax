@@ -407,7 +407,7 @@ def plot_concepts(keywords, table, out, min_langs, by_family=False):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("ebnf_dir", nargs="?", default=paths.EBNF, type=Path)
+    parser.add_argument("ebnf_dir", nargs="?", default=paths.EBNF_ADAPTED, type=Path)
     parser.add_argument("--out", default=paths.FIGURES, type=Path)
     parser.add_argument("--top", default=40, type=int, help="exact keywords to plot")
     parser.add_argument("--min-langs", default=10, type=int, help="min languages for a concept row")

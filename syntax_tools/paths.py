@@ -14,8 +14,8 @@ UPSTREAM_FIXES = GRAMMARS / "upstream-fixes"  # input: three more-mature Grammar
 ADAPTED = GRAMMARS / "adapted"                # final BGF, built by adapt_lexical_grammar
 
 OUTPUT = ROOT / "output"
-EBNF = OUTPUT / "ebnf"                        # final grammars as canonical EBNF
+EBNF_ADAPTED = OUTPUT / "ebnf-adapted"        # final grammars as canonical EBNF
 EBNF_EXTRACTED = OUTPUT / "ebnf-extracted"    # extracted grammars as EBNF (used for keyword counts)
-RAILROAD = OUTPUT / "railroad"                # one railroad-diagram page per final grammar
+RAILROAD = OUTPUT / "railroad"                # one railroad-diagram page per final grammar (generated, not committed)
 FIGURES = OUTPUT / "figures"                  # keyword tables and plots (generated, not committed)
 MINING = OUTPUT / "mining"                    # recurring-structure reports (generated, not committed)

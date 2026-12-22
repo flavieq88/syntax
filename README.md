@@ -1,22 +1,24 @@
 # Survey of programming language syntax
 
-This repository compares the syntax of 20 programming languages through their
-grammars from the [Grammar Zoo](https://slebok.github.io/zoo/): Ada, C, C++,
-C#, COBOL, Dart, Eiffel, Erlang, Fortran, Haskell, Java, JavaScript, Lua,
-Modula-3, Delphi (Pascal), PHP, Python, Smalltalk, Swift and Visual Basic.
+This repository compares the syntax of 20 programming languages through their grammars from the [Grammar Zoo](https://slebok.github.io/zoo/): Ada, C, C++, C#, COBOL, Dart, Eiffel, Erlang, Fortran, Haskell, Java, JavaScript, Lua, Modula, Pascal, PHP, Python, Smalltalk, Swift and Visual Basic.
+
 It contains the grammars, a Python package for processing them, and the
 generated EBNF.
 
+## Project
+This research project was done during the Fall 2026 semester at McGill University, under the guidance of Prof. Christophe Dubach in the Compilation and Architecture Synthesis Lab.
+
+The goal of the project was to conduct a survey of general-purpose programming languages, to identify any patterns or differences in syntactic constructs and understand the design choices behind these decisions, within the historical and human context.
+
 ## Setup
 
-Python 3.10 or later. Most tools use only the standard library; railroad
-diagrams need `railroad-diagrams` and the keyword figures need `matplotlib`:
+At least Python 3.10 is required. To setup the project dependencies, run:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Layout
+## Repository layout
 
 ```text
 grammars/                the grammars, as BGF (XML)            -> grammars/README.md
@@ -37,13 +39,10 @@ tests/
 
 ## Quick start
 
-Run every command from the repository root.
+The following commands can be run from the repository root.
 
 ```bash
 python3 -m syntax_tools.build                                  # grammars/adapted and both EBNF folders
 python3 -m syntax_tools.build --railroad --figures --mining    # also diagrams, keyword figures, mining report
 python3 -m unittest discover -v                                # tests
 ```
-
-Every tool also runs on its own as `python3 -m syntax_tools.<subpackage>.<module>`;
-see the READMEs linked above for each one's options.
